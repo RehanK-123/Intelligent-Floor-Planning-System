@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Welcome, {{ user }}!</h2>
+<p>Choose an action below:</p>
+
+<div class="dashboard-grid">
+
+    <!-- Upload Floor Plan -->
+    <section class="card">
+        <h3>📤 Upload Floor Plan</h3>
+        <form method="POST" action="{{ url_for('upload_page') }}">
+            <label>Floor Plan ID:</label>
+            <input type="text" name="plan_id" required><br><br>
+            <label>Layout Description:</label><br>
+            <textarea name="layout" rows="4" cols="40" required></textarea><br><br>
+            <button type="submit">Upload</button>
+        </form>
+    </section>
+
+    <!-- Get Floor Plan -->
+    <section class="card">
+        <h3>🗺️ Get Floor Plan</h3>
+        <form method="GET" action="{{ url_for('get_floorplan_page') }}">
+            <label>Enter Floor Plan ID:</label>
+            <input type="text" name="plan_id" required>
+            <button type="submit">Fetch</button>
+        </form>
+    </section>
+
+    <!-- Meeting Room Optimization -->
+    <section class="card">
+        <h3>🏢 Meeting Room Optimization</h3>
+        <form id="recommend-form">
+            <label>Participants (comma-separated IDs):</label><br>
+            <input type="text" id="participants" name="participants" required><br><br>
+            <button type="button" onclick="recommendRoom()">Find Optimal Room</button>
+        </form>
+        <p id="recommend-result"></p>
+    </section>
+
+    <!-- Offline Sync -->
+    <section class="card">
+        <h3>🔁 Offline Sync</h3>
+        <button type="button" onclick="syncOffline()">Sync Offline Data</button>
+        <p id="sync-status"></p>
+    </section>
+
+    <!-- Logs -->
+    <section class="card">
+        <h3>📋 System Logs</h3>
+        <a href="{{ url_for('logs_page') }}"><button>View Logs</button></a>
+    </section>
+
+</div>
+
+<script>
+async function recommendRoom() {
+    const participants = document.getElementById("participants").value.split(",").map(p => p.trim());
+    const payload = { 
+        rooms: [
+            {"name": "Room A", "capacity": 4, "available": true, "location": "A"},
+            {"name": "Room B", "capacity": 6, "available": true, "location": "B"},
+            {"name": "Room C", "capacity": 10, "available": true, "location": "C"}
+        ],
+        participants: participants
+    };
+
+    const res = await fetch("/api/recommend_room", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    document.getElementById("recommend-result").innerText = 
+        data.name ? `✅ Optimal Room: ${data.name}` : "❌ No suitable room found.";
+}
+
+async function syncOffline() {
+    document.getElementById("sync-status").innerText = "⏳ Syncing...";
+    const res = await fetch("/api/offline/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ force: false })
+    });
+    const data = await res.json();
+    document.getElementById("sync-status").innerText = `✅ ${data.message || "Synced successfully!"}`;
+}
+</script>
+
+{% endblock %}
+

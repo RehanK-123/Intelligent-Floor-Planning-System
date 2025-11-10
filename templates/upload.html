@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Upload New Floor Plan</h2>
+<form method="POST">
+    <label>Floor Plan ID:</label>
+    <input type="text" name="plan_id" required><br><br>
+    <label>Layout Description:</label><br>
+    <textarea name="layout" rows="5" cols="40" required></textarea><br><br>
+    <button type="submit">Upload</button>
+</form>
+{% endblock %}
